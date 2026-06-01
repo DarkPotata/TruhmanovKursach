@@ -1,6 +1,7 @@
 package view;
 
 import gameelement.*;
+import gameelement.Box;
 import gamefield.Cell;
 import gameelement.ElementTraitsRegistry;
 
@@ -22,6 +23,7 @@ public class CellWidget extends JPanel {
     private static final Color BG_CLOSED = new Color(100, 100, 100);
     private static final Color BG_OPENED = new Color(200, 200, 200);
     private static final Color BG_WALL = new Color(139, 90, 43);
+    private static final Color BG_BOX = new Color(210, 180, 140);
     private static final Color BG_MINE = new Color(200, 200, 200);
     private static final Color BG_EXPLODED = new Color(255, 100, 100);
 
@@ -99,6 +101,12 @@ public class CellWidget extends JPanel {
             return;
         }
 
+        if (cell.hasElement(Box.class)) {
+            setBackground(BG_BOX);
+            drawBox(g2, w, h);
+            return;
+        }
+
         setBackground(BG_OPENED);
 
         // Число мин вокруг показываем только если элементы не подавляют отображение.
@@ -137,6 +145,32 @@ public class CellWidget extends JPanel {
 
         g2.setColor(Color.RED);
         g2.fillOval(centerX - 3, centerY - radius - 12, 6, 6);
+    }
+
+    private void drawBox(Graphics2D g2, int w, int h) {
+        int pad = Math.max(4, Math.min(w, h) / 8);
+        int bx = pad;
+        int by = pad + 2;
+        int bw = w - pad * 2;
+        int bh = h - pad * 2 - 4;
+
+        g2.setColor(new Color(160, 120, 70));
+        g2.fillRect(bx, by, bw, bh);
+
+        g2.setColor(new Color(120, 85, 45));
+        g2.setStroke(new BasicStroke(2));
+        g2.drawRect(bx, by, bw, bh);
+
+        g2.setColor(new Color(200, 170, 110));
+        int lidH = bh / 4;
+        g2.fillRect(bx, by, bw, lidH);
+        g2.drawLine(bx, by + lidH, bx + bw, by + lidH);
+
+        g2.setColor(new Color(90, 60, 30));
+        g2.setStroke(new BasicStroke(3));
+        int cx = bx + bw / 2;
+        g2.drawLine(cx - bw / 6, by + lidH / 2, cx + bw / 6, by + lidH / 2);
+        g2.drawLine(cx, by + lidH / 2, cx, by + lidH + bh / 5);
     }
 
     private void drawWall(Graphics2D g2, int w, int h) {

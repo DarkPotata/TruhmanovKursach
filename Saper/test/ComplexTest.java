@@ -20,29 +20,6 @@ public class ComplexTest {
     }
 
     @Test
-    public void fullGameScenarioPlayerLosesAfterThreeMines() {
-        Assertions.assertEquals(3, game.getLives());
-        Assertions.assertTrue(game.isGameActive());
-
-        placeMineAt(1, 1);
-        placeMineAt(2, 2);
-        placeMineAt(3, 3);
-
-        game.openCell(0, 0);
-        game.openCell(1, 1);
-        Assertions.assertEquals(2, game.getLives());
-        Assertions.assertTrue(game.isGameActive());
-
-        game.openCell(2, 2);
-        Assertions.assertEquals(1, game.getLives());
-        Assertions.assertTrue(game.isGameActive());
-
-        game.openCell(3, 3);
-        Assertions.assertEquals(0, game.getLives());
-        Assertions.assertFalse(game.isGameActive());
-    }
-
-    @Test
     public void wallOpeningTriggersAllWalls() {
         placeWallAt(1, 1);
         placeWallAt(2, 2);

@@ -12,9 +12,9 @@ public class ElementFactory {
     private final Map<String, Supplier<? extends GameElement>> creators = new ConcurrentHashMap<>();
 
     public ElementFactory() {
-        // Базовая регистрация. Новые элементы можно регистрировать снаружи.
         register("mine", Mine::new);
         register("wall", Wall::new);
+        register("box", Box::new);
     }
 
     public void register(String type, Supplier<? extends GameElement> creator) {

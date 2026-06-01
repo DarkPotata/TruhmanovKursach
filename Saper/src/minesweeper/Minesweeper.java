@@ -6,16 +6,21 @@ import java.util.*;
 
 public class Minesweeper {
     private final int width, height;
-    private final int mineCount, wallCount;
+    private final int mineCount, wallCount, boxCount;
     private final ElementFactory factory;
     private GameField field;
     private final Random random = new Random();
 
     public Minesweeper(int width, int height, int mineCount, int wallCount, ElementFactory factory) {
+        this(width, height, mineCount, wallCount, 3, factory);
+    }
+
+    public Minesweeper(int width, int height, int mineCount, int wallCount, int boxCount, ElementFactory factory) {
         this.width = width;
         this.height = height;
         this.mineCount = mineCount;
         this.wallCount = wallCount;
+        this.boxCount = boxCount;
         this.factory = factory;
     }
 
@@ -26,6 +31,7 @@ public class Minesweeper {
     public void startEquipMines() {
         placeElements("mine", mineCount);
         placeElements("wall", wallCount);
+        placeElements("box", boxCount);
     }
 
     private void placeElements(String type, int count) {

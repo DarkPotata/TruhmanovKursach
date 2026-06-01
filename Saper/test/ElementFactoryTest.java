@@ -1,4 +1,5 @@
 import gameelement.GameElement;
+import gameelement.Box;
 import gameelement.Mine;
 import gameelement.Wall;
 import minesweeper.ElementFactory;
@@ -29,6 +30,14 @@ public class ElementFactoryTest {
 
         Assertions.assertNotNull(element);
         Assertions.assertTrue(element instanceof Wall);
+    }
+
+    @Test
+    public void createBoxReturnsBoxObject() {
+        GameElement element = factory.createElement("box");
+
+        Assertions.assertNotNull(element);
+        Assertions.assertTrue(element instanceof Box);
     }
 
     @Test

@@ -12,8 +12,12 @@ public class Game {
     private boolean win = false;
 
     public Game(int width, int height, int mineCount, int wallCount) {
+        this(width, height, mineCount, wallCount, 3);
+    }
+
+    public Game(int width, int height, int mineCount, int wallCount, int boxCount) {
         ElementFactory factory = new ElementFactory();
-        this.minesweeper = new Minesweeper(width, height, mineCount, wallCount, factory);
+        this.minesweeper = new Minesweeper(width, height, mineCount, wallCount, boxCount, factory);
         this.field = new GameField(width, height, this);
     }
 
