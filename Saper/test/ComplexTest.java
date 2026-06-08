@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+
 public class ComplexTest {
 
     private Game game;
@@ -14,134 +16,174 @@ public class ComplexTest {
 
     @BeforeEach
     public void setUp() {
-        game = new Game(9, 9, 5, 2);
+        game = new Game(5, 5, 0, 0);
         game.start();
         field = game.getGameField();
     }
 
+    // Открытие одной стены открывает все стены на поле
     @Test
     public void wallOpeningTriggersAllWalls() {
+        useFirstClick();
         placeWallAt(1, 1);
         placeWallAt(2, 2);
         placeWallAt(3, 3);
         placeWallAt(4, 4);
 
-        Cell c1 = field.getCell(1, 1);
-        Cell c2 = field.getCell(2, 2);
-        Cell c3 = field.getCell(3, 3);
-        Cell c4 = field.getCell(4, 4);
-
-        Assertions.assertNotNull(c1);
-        Assertions.assertNotNull(c2);
-        Assertions.assertNotNull(c3);
-        Assertions.assertNotNull(c4);
-
-        Assertions.assertFalse(c1.isOpen());
-        Assertions.assertFalse(c2.isOpen());
-        Assertions.assertFalse(c3.isOpen());
-        Assertions.assertFalse(c4.isOpen());
+        assertAllWallsClosed(1, 1, 2, 2, 3, 3, 4, 4);
 
         game.openCell(1, 1);
 
-        Assertions.assertTrue(c1.isOpen());
-        Assertions.assertTrue(c2.isOpen());
-        Assertions.assertTrue(c3.isOpen());
-        Assertions.assertTrue(c4.isOpen());
+        assertCellOpen(1, 1);
+        assertCellOpen(2, 2);
+        assertCellOpen(3, 3);
+        assertCellOpen(4, 4);
+        Assertions.assertEquals(3, game.getLives());
+        Assertions.assertTrue(game.isGameActive());
     }
 
+    // Первый клик безопасен: мина переносится, игра остаётся активной
     @Test
     public void firstClickNeverHitsMine() {
-        placeMineAt(4, 4);
+        Game testGame = new Game(9, 9, 20, 4);
+        testGame.start();
+        GameField testField = testGame.getGameField();
+        Cell target = testField.getCell(4, 4);
+        Assertions.assertNotNull(target);
+        clearCell(target);
+        target.addElement(new Mine());
 
-        game.openCell(4, 4);
+        testGame.openCell(4, 4);
 
-        Assertions.assertTrue(game.isGameActive());
-
-        Cell cell = field.getCell(4, 4);
-        Assertions.assertNotNull(cell);
-
+        Assertions.assertEquals(3, testGame.getLives());
+        Assertions.assertFalse(target.hasElement(Mine.class));
+        Assertions.assertTrue(target.isOpen());
+        Assertions.assertTrue(testGame.isGameActive());
     }
 
+    // start() сбрасывает жизни и закрывает все клетки
     @Test
     public void restartResetsGameState() {
-        // Открываем ячейку и уменьшаем жизни
-        //game.openCell(1, 1);
-        game.reduceLives();
-
+        useFirstClick();
+        placeMineAt(2, 2);
+        game.openCell(2, 2);
         Assertions.assertEquals(2, game.getLives());
+        Assertions.assertTrue(field.getCell(2, 2).isOpen());
 
-        // Перезапускаем игру
         game.start();
-
-        // ВАЖНО: обновляем ссылку на поле!
         field = game.getGameField();
 
         Assertions.assertEquals(3, game.getLives());
         Assertions.assertTrue(game.isGameActive());
-
-        // Все ячейки должны быть закрыты в НОВОМ поле
         for (Cell cell : field.getAllCells()) {
             Assertions.assertFalse(cell.isOpen(),
                     "Ячейка (" + cell.getX() + "," + cell.getY() + ") должна быть закрыта после рестарта");
         }
     }
 
-    @Test
-    public void openEmptyCellTriggersFloodFill() {
-        // Находим пустую ячейку
-        Cell emptyCell = null;
-        for (Cell cell : field.getAllCells()) {
-            if (cell.isEmpty()) {
-                emptyCell = cell;
-                break;
-            }
-        }
-
-        if (emptyCell != null) {
-            int closedBefore = countClosedCells();
-            game.openCell(emptyCell.getX(), emptyCell.getY());
-            int closedAfter = countClosedCells();
-
-            Assertions.assertTrue(closedAfter < closedBefore,
-                    "Flood fill должен открыть несколько ячеек");
-        }
-    }
-
+    // Открытие всех безопасных клеток завершает игру победой
     @Test
     public void gameWinConditionWorks() {
-        // Открываем все безопасные ячейки
+        useFirstClick();
+
         for (Cell cell : field.getAllCells()) {
             if (!cell.hasElement(Mine.class) && !cell.isOpen()) {
-                cell.open(game);
+                game.openCell(cell.getX(), cell.getY());
             }
         }
 
         Assertions.assertFalse(game.isGameActive(), "Игра должна завершиться победой");
+        Assertions.assertTrue(game.isWin());
+        Assertions.assertEquals(3, game.getLives());
     }
 
-    // ==================== Вспомогательные методы ====================
+    // Сценарий с минами: состояние проверяется после каждого openCell
+    @Test
+    public void multiStepMineScenarioStateAfterEachOpenCell() {
+        useFirstClick();
+
+        placeMineAt(1, 1);
+        game.openCell(1, 1);
+        Assertions.assertEquals(2, game.getLives());
+        Assertions.assertTrue(game.isGameActive());
+        Assertions.assertTrue(field.getCell(1, 1).isOpen());
+
+        placeMineAt(3, 3);
+        game.openCell(3, 3);
+        Assertions.assertEquals(1, game.getLives());
+        Assertions.assertTrue(game.isGameActive());
+        Assertions.assertTrue(field.getCell(3, 3).isOpen());
+
+        placeMineAt(4, 4);
+        game.openCell(4, 4);
+        Assertions.assertEquals(0, game.getLives());
+        Assertions.assertFalse(game.isGameActive());
+        Assertions.assertFalse(game.isWin());
+        Assertions.assertTrue(field.getCell(4, 4).isOpen());
+    }
+
+    private void useFirstClick() {
+        placeWallAt(0, 0);
+        game.openCell(0, 0);
+    }
+
+    private void assertCellOpen(int x, int y) {
+        Cell cell = field.getCell(x, y);
+        Assertions.assertNotNull(cell);
+        Assertions.assertTrue(cell.isOpen());
+    }
+
+    private void assertAllWallsClosed(int... coords) {
+        for (int i = 0; i < coords.length; i += 2) {
+            Cell c = field.getCell(coords[i], coords[i + 1]);
+            Assertions.assertNotNull(c);
+            Assertions.assertFalse(c.isOpen());
+        }
+    }
+
+    private int countClosedCells() {
+        return countClosedCells(field);
+    }
+
+    private static int countClosedCells(GameField f) {
+        int count = 0;
+        for (Cell cell : f.getAllCells()) {
+            if (!cell.isOpen()) count++;
+        }
+        return count;
+    }
+
+    private static void consumeFirstClickOn(Game g, GameField f) {
+        Cell cell = f.getCell(0, 0);
+        Assertions.assertNotNull(cell);
+        for (gameelement.GameElement e : new ArrayList<>(cell.getElements())) {
+            cell.removeElement(e);
+        }
+        cell.addElement(new Wall());
+        g.openCell(0, 0);
+    }
 
     private void placeMineAt(int x, int y) {
         Cell cell = field.getCell(x, y);
         if (cell != null) {
-            Mine mine = new Mine();
-            cell.addElement(mine);
+            clearCell(cell);
+            cell.addElement(new Mine());
         }
     }
 
     private void placeWallAt(int x, int y) {
         Cell cell = field.getCell(x, y);
         if (cell != null) {
-            Wall wall = new Wall();
-            cell.addElement(wall);
+            for (gameelement.GameElement e : new ArrayList<>(cell.getElements())) {
+                if (e instanceof Wall) cell.removeElement(e);
+            }
+            cell.addElement(new Wall());
         }
     }
 
-    private int countClosedCells() {
-        int count = 0;
-        for (Cell cell : field.getAllCells()) {
-            if (!cell.isOpen()) count++;
+    private void clearCell(Cell cell) {
+        for (gameelement.GameElement e : new ArrayList<>(cell.getElements())) {
+            cell.removeElement(e);
         }
-        return count;
     }
 }

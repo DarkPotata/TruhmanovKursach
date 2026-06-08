@@ -16,6 +16,7 @@ public class ElementFactoryTest {
         factory = new ElementFactory();
     }
 
+    // createElement("mine") возвращает Mine
     @Test
     public void createMineReturnsMineObject() {
         GameElement element = factory.createElement("mine");
@@ -24,6 +25,7 @@ public class ElementFactoryTest {
         Assertions.assertTrue(element instanceof Mine);
     }
 
+    // createElement("wall") возвращает Wall
     @Test
     public void createWallReturnsWallObject() {
         GameElement element = factory.createElement("wall");
@@ -32,6 +34,7 @@ public class ElementFactoryTest {
         Assertions.assertTrue(element instanceof Wall);
     }
 
+    // createElement("box") возвращает Box
     @Test
     public void createBoxReturnsBoxObject() {
         GameElement element = factory.createElement("box");
@@ -40,6 +43,7 @@ public class ElementFactoryTest {
         Assertions.assertTrue(element instanceof Box);
     }
 
+    // createElement() не чувствителен к регистру
     @Test
     public void createElementIsCaseInsensitive() {
         Assertions.assertTrue(factory.createElement("MINE") instanceof Mine);
@@ -48,6 +52,7 @@ public class ElementFactoryTest {
         Assertions.assertTrue(factory.createElement("Wall") instanceof Wall);
     }
 
+    // Неизвестный тип вызывает IllegalArgumentException
     @Test
     public void createUnknownTypeThrowsException() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {

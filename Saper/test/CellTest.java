@@ -18,6 +18,7 @@ public class CellTest {
         field = game.getGameField();
     }
 
+    // Новая клетка закрыта и пуста
     @Test
     public void newCellIsClosedAndEmpty() {
         Cell c = new Cell(0, 0, field);
@@ -25,6 +26,7 @@ public class CellTest {
         Assertions.assertTrue(c.isEmpty());
     }
 
+    // addElement() задаёт позицию элементу и добавляет его в клетку
     @Test
     public void addElementSetsPositionAndAddsToCell() {
         Cell c = new Cell(1, 1, field);
@@ -36,6 +38,7 @@ public class CellTest {
         Assertions.assertFalse(c.isEmpty());
     }
 
+    // removeElement() удаляет элемент из клетки
     @Test
     public void removeElementRemovesItCorrectly() {
         Cell c = new Cell(3, 3, field);
@@ -47,6 +50,7 @@ public class CellTest {
         Assertions.assertTrue(c.isEmpty());
     }
 
+    // removeElement() чужого элемента ничего не ломает
     @Test
     public void removeNonExistingElementDoesNothing() {
         Cell c1 = new Cell(1, 1, field);
@@ -58,6 +62,7 @@ public class CellTest {
         Assertions.assertTrue(c1.hasElement(Mine.class));
     }
 
+    // open() помечает клетку открытой
     @Test
     public void openSetsIsOpenFlag() {
         Cell c = field.getCell(5, 5);
@@ -67,6 +72,7 @@ public class CellTest {
         }
     }
 
+    // Повторный open() уже открытой клетки безопасен
     @Test
     public void openAlreadyOpenCellDoesNothing() {
         Cell c = field.getCell(6, 6);
@@ -77,6 +83,7 @@ public class CellTest {
         }
     }
 
+    // isEmpty() отражает наличие элементов
     @Test
     public void isEmptyTest() {
         Cell c = new Cell(0, 0, field);
@@ -90,6 +97,7 @@ public class CellTest {
         Assertions.assertTrue(c.isEmpty());
     }
 
+    // hasElement() находит элемент по типу
     @Test
     public void hasElementWithTypeTest() {
         Cell c = new Cell(7, 7, field);
@@ -100,6 +108,7 @@ public class CellTest {
         Assertions.assertTrue(c.hasElement(Mine.class));
     }
 
+    // forceOpen() повторно открывает клетку
     @Test
     public void forceOpenReopensCell() {
         Cell c = field.getCell(4, 4);
@@ -112,6 +121,7 @@ public class CellTest {
         }
     }
 
+    // Центральная клетка имеет 8 соседей
     @Test
     public void getNeighborsReturnsCorrectCount() {
         Cell c = field.getCell(4, 4);
@@ -120,6 +130,7 @@ public class CellTest {
         }
     }
 
+    // Угловая клетка имеет 3 соседа
     @Test
     public void getNeighborsCornerCellHasThreeNeighbors() {
         Cell c = field.getCell(0, 0);
@@ -128,6 +139,7 @@ public class CellTest {
         }
     }
 
+    // getElements() возвращает неизменяемый список
     @Test
     public void getElementsReturnsUnmodifiableList() {
         Cell c = new Cell(8, 8, field);

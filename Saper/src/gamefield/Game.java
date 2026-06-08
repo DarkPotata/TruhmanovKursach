@@ -1,6 +1,6 @@
 package gamefield;
 
-import gameelement.*;
+import gameelement.Mine;
 import minesweeper.*;
 
 public class Game {
@@ -37,21 +37,11 @@ public class Game {
         Cell cell = field.getCell(x, y);
         if (cell == null || cell.isOpen()) return;
 
-        // Безопасный первый клик: если первый клик попал на мину — просто удаляем её из клетки
+        // Безопасный первый клик: мина переносится на другую свободную клетку
         if (firstClick) {
             firstClick = false;
             if (cell.hasElement(Mine.class)) {
-                // Находим и удаляем мину из ячейки
-                Mine mineToRemove = null;
-                for (GameElement e : cell.getElements()) {
-                    if (e instanceof Mine) {
-                        mineToRemove = (Mine) e;
-                        break;
-                    }
-                }
-                if (mineToRemove != null) {
-                    cell.removeElement(mineToRemove);
-                }
+                minesweeper.moveMineFromCell(cell);
             }
         }
 
@@ -90,6 +80,10 @@ public class Game {
         if (field.allSafeCellsOpened()) {
             gameOver(true);
         }
+    }
+
+    public void onWallOpened() {
+        field.openAllWalls(this);
     }
 
     public GameField getGameField() {

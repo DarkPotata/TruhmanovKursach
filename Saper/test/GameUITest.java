@@ -25,13 +25,11 @@ public class GameUITest {
 
     @BeforeEach
     public void setUp() throws InvocationTargetException, InterruptedException {
-        // Тест готовит окружение: создаёт игру 5x5 с мок-слушателем
         SwingUtilities.invokeAndWait(() -> {
             game = new Game(5, 5, 2, 1);
             game.start();
             field = game.getGameField();
 
-            // Мок-слушатель, который делегирует в Game
             GameFieldView.GameFieldClickListener listener = new GameFieldView.GameFieldClickListener() {
                 @Override
                 public void onCellClicked(int x, int y) {
@@ -57,9 +55,9 @@ public class GameUITest {
         });
     }
 
+    // Клик по ячейке передаёт координаты слушателю
     @Test
     public void clickingOnCellOpensIt() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет полный цикл: клик по ячейке → она открывается
         SwingUtilities.invokeAndWait(() -> {
             Cell cell = field.getCell(2, 2);
             Assertions.assertNotNull(cell);
@@ -68,7 +66,6 @@ public class GameUITest {
             CellWidget widget = findWidgetForCell(cell);
             Assertions.assertNotNull(widget);
 
-            // Имитируем клик через GameFieldView
             fieldView.onCellClicked(widget);
 
             Assertions.assertTrue(clickReceived);
@@ -77,9 +74,9 @@ public class GameUITest {
         });
     }
 
+    // В начале игры все клетки закрыты
     @Test
     public void gameStartsWithAllCellsClosed() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что в начале игры все ячейки поля закрыты
         SwingUtilities.invokeAndWait(() -> {
             for (Cell cell : field.getAllCells()) {
                 Assertions.assertFalse(cell.isOpen(),
@@ -88,17 +85,17 @@ public class GameUITest {
         });
     }
 
+    // На панели 5x5 ровно 25 виджетов
     @Test
     public void gameFieldViewHasCorrectNumberOfComponents() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что на панели поля ровно 25 дочерних компонентов (для поля 5x5)
         SwingUtilities.invokeAndWait(() -> {
             Assertions.assertEquals(25, fieldView.getComponentCount());
         });
     }
 
+    // Каждой клетке соответствует один CellWidget
     @Test
     public void eachCellHasCorrespondingWidget() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что каждой ячейке поля соответствует ровно один виджет в UI
         SwingUtilities.invokeAndWait(() -> {
             for (Cell cell : field.getAllCells()) {
                 CellWidget widget = findWidgetForCell(cell);
@@ -109,9 +106,9 @@ public class GameUITest {
         });
     }
 
+    // refresh() после открытия клетки не бросает исключение
     @Test
     public void refreshAfterOpeningCellUpdatesDisplay() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что вызов refresh() после открытия ячейки не вызывает ошибок
         SwingUtilities.invokeAndWait(() -> {
             Cell cell = field.getCell(2, 2);
             game.openCell(2, 2);
@@ -120,13 +117,12 @@ public class GameUITest {
         });
     }
 
+    // Первый клик на мину переносит её, жизни не теряются
     @Test
     public void firstClickRemovesMine() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что первый клик на мину удаляет её
         SwingUtilities.invokeAndWait(() -> {
             Cell cell = field.getCell(4, 4);
 
-            // Очищаем ячейку и добавляем мину
             for (GameElement e : new ArrayList<>(cell.getElements())) {
                 cell.removeElement(e);
             }
@@ -134,16 +130,13 @@ public class GameUITest {
 
             int livesBefore = game.getLives();
 
-            // Первый клик
             game.openCell(4, 4);
 
-            // Жизни не должны уменьшиться, мина удалена
             Assertions.assertEquals(livesBefore, game.getLives());
             Assertions.assertFalse(cell.hasElement(Mine.class));
         });
     }
 
-    // Вспомогательные методы
     private CellWidget findWidgetForCell(Cell cell) {
         for (Component comp : fieldView.getComponents()) {
             if (comp instanceof CellWidget) {

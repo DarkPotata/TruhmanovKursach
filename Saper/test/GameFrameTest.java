@@ -16,48 +16,47 @@ public class GameFrameTest {
 
     @BeforeEach
     public void setUp() throws InvocationTargetException, InterruptedException {
-        // Тест готовит окружение: создаёт главное окно игры в потоке EDT
         SwingUtilities.invokeAndWait(() -> {
             frame = new GameFrame();
         });
     }
 
+    // Заголовок окна содержит название игры
     @Test
     public void gameFrameHasCorrectTitle() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что заголовок окна содержит правильное название игры
         SwingUtilities.invokeAndWait(() -> {
             Assertions.assertEquals("💣 Сапёр со стенами и жизнями", frame.getTitle());
         });
     }
 
+    // Окно нельзя изменять в размере
     @Test
     public void gameFrameIsNotResizable() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что окно игры нельзя изменять в размере (фиксированный размер)
         SwingUtilities.invokeAndWait(() -> {
             Assertions.assertFalse(frame.isResizable());
         });
     }
 
+    // При закрытии окна приложение завершается
     @Test
     public void gameFrameHasCorrectDefaultCloseOperation() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что при закрытии окна приложение полностью завершается (EXIT_ON_CLOSE)
         SwingUtilities.invokeAndWait(() -> {
             Assertions.assertEquals(JFrame.EXIT_ON_CLOSE, frame.getDefaultCloseOperation());
         });
     }
 
+    // Главное окно использует BorderLayout
     @Test
     public void gameFrameHasBorderLayout() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что главное окно использует BorderLayout для размещения компонентов
         SwingUtilities.invokeAndWait(() -> {
             LayoutManager layout = frame.getContentPane().getLayout();
             Assertions.assertTrue(layout instanceof BorderLayout);
         });
     }
 
+    // В NORTH есть верхняя панель
     @Test
     public void gameFrameHasTopPanel() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что в верхней части окна (NORTH) есть панель с информацией
         SwingUtilities.invokeAndWait(() -> {
             BorderLayout layout = (BorderLayout) frame.getContentPane().getLayout();
             Component northComponent = layout.getLayoutComponent(BorderLayout.NORTH);
@@ -66,9 +65,9 @@ public class GameFrameTest {
         });
     }
 
+    // В CENTER находится GameFieldView
     @Test
     public void gameFrameHasCenterComponent() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что в центре окна (CENTER) находится игровое поле GameFieldView
         SwingUtilities.invokeAndWait(() -> {
             BorderLayout layout = (BorderLayout) frame.getContentPane().getLayout();
             Component center = layout.getLayoutComponent(BorderLayout.CENTER);
@@ -77,17 +76,17 @@ public class GameFrameTest {
         });
     }
 
+    // refresh() не бросает исключение
     @Test
     public void refreshDoesNotThrowException() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что метод refresh() главного окна не выбрасывает исключений
         SwingUtilities.invokeAndWait(() -> {
             Assertions.assertDoesNotThrow(() -> frame.refresh());
         });
     }
 
+    // updateLives() не бросает исключение
     @Test
     public void updateLivesChangesLabelText() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что метод updateLives() корректно обновляет текст с количеством жизней
         SwingUtilities.invokeAndWait(() -> {
             Assertions.assertDoesNotThrow(() -> frame.updateLives(2));
             Assertions.assertDoesNotThrow(() -> frame.updateLives(1));
@@ -95,17 +94,17 @@ public class GameFrameTest {
         });
     }
 
+    // pack() не бросает исключение
     @Test
     public void frameCanBePacked() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что метод pack() корректно подбирает размеры окна под содержимое
         SwingUtilities.invokeAndWait(() -> {
             Assertions.assertDoesNotThrow(() -> frame.pack());
         });
     }
 
+    // После pack() окно имеет ненулевой размер
     @Test
     public void frameHasCorrectSizeAfterPack() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что после pack() окно имеет ненулевые размеры (больше 0x0)
         SwingUtilities.invokeAndWait(() -> {
             frame.pack();
             Dimension size = frame.getSize();
@@ -115,17 +114,16 @@ public class GameFrameTest {
         });
     }
 
+    // GameFrame реализует GameFieldClickListener
     @Test
     public void gameFrameImplementsGameFieldClickListener() {
-        // Тест проверяет, что GameFrame реализует интерфейс GameFieldClickListener
         Assertions.assertTrue(frame instanceof GameFieldView.GameFieldClickListener);
     }
 
+    // onCellClicked() делегирует вызов игре
     @Test
     public void onCellClickedDelegatesToGame() throws InvocationTargetException, InterruptedException {
-        // Тест проверяет, что метод onCellClicked делегирует вызов игре
         SwingUtilities.invokeAndWait(() -> {
-            // Проверяем, что метод не выбрасывает исключений
             Assertions.assertDoesNotThrow(() -> frame.onCellClicked(2, 3));
         });
     }

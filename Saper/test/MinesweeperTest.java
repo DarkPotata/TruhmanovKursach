@@ -26,11 +26,13 @@ public class MinesweeperTest {
         minesweeper.setField(field);
     }
 
+    // startEquipMines() не бросает исключение
     @Test
     public void startEquipMinesDoesNotThrowException() {
         Assertions.assertDoesNotThrow(() -> minesweeper.startEquipMines());
     }
 
+    // startEquipMines() размещает нужное количество мин и стен
     @Test
     public void startEquipMinesPlacesCorrectNumberOfElements() {
         minesweeper.startEquipMines();
@@ -47,6 +49,7 @@ public class MinesweeperTest {
         Assertions.assertEquals(4, wallCount);
     }
 
+    // moveMineFromCell() переносит мину в другую клетку, общее число мин не меняется
     @Test
     public void moveMineFromCellMovesMineToAnotherCell() {
         minesweeper.startEquipMines();
@@ -71,6 +74,7 @@ public class MinesweeperTest {
         Assertions.assertEquals(10, mineCount);
     }
 
+    // getWidth() / getHeight() возвращают размеры поля
     @Test
     public void getWidthAndHeightReturnCorrectValues() {
         Assertions.assertEquals(9, minesweeper.getWidth());

@@ -1,6 +1,5 @@
 package gameelement;
 
-import gamefield.Cell;
 import gamefield.Game;
 
 public class Mine extends GameElement {
@@ -10,11 +9,7 @@ public class Mine extends GameElement {
     }
 
     @Override
-    public void onOpen(Game game) {
+    protected void handleOpen(Game game) {
         game.reduceLives();
-
-        if (game.getLives() == 0) {
-            game.gameOver(false);
-        }
     }
 }

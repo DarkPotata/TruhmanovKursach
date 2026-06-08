@@ -3,6 +3,7 @@ import gameelement.ElementTraits;
 import gameelement.ElementTraitsRegistry;
 import gameelement.GameElement;
 import gameelement.Mine;
+import gameelement.Wall;
 import gamefield.Cell;
 import gamefield.Game;
 import gamefield.GameField;
@@ -22,7 +23,7 @@ public class BoxTest {
         game = new Game(5, 5, 0, 0, 3);
         game.start();
         field = game.getGameField();
-        game.openCell(0, 0);
+        useFirstClick();
     }
 
     // Box — наследник GameElement
@@ -156,6 +157,14 @@ public class BoxTest {
         if (neighbor != null && field.getMinesAround(boxCell) == 0) {
             Assertions.assertTrue(neighbor.isOpen());
         }
+    }
+
+    private void useFirstClick() {
+        Cell cell = field.getCell(0, 0);
+        Assertions.assertNotNull(cell);
+        clearCell(cell);
+        cell.addElement(new Wall());
+        game.openCell(0, 0);
     }
 
     private void placeBoxAt(int x, int y) {

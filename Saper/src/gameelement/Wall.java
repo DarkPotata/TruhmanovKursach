@@ -1,6 +1,5 @@
 package gameelement;
 
-import gamefield.Cell;
 import gamefield.Game;
 
 public class Wall extends GameElement {
@@ -10,7 +9,7 @@ public class Wall extends GameElement {
     }
 
     @Override
-    public void onOpen(Game game) {
-        game.getGameField().openAllWalls(game);
+    protected void handleOpen(Game game) {
+        game.onWallOpened();
     }
 }

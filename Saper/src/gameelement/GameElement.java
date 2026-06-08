@@ -14,5 +14,14 @@ public abstract class GameElement {
         return position;
     }
 
-    public abstract void onOpen(Game game);
+    /**
+     * Точка входа: общий алгоритм в базовом классе, наследники переопределяют handleOpen.
+     */
+    public final void onOpen(Game game) {
+        handleOpen(game);
+    }
+
+    protected void handleOpen(Game game) {
+        // по умолчанию ничего — Box использует это поведение
+    }
 }
